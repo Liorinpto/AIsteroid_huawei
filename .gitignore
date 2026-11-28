@@ -1,0 +1,15 @@
+node_modules/
+.npm-cache/
+dist/
+.env.local
+.env
+*.db*
+.hvigor/
+.idea/
+**/build/
+local.properties
+*.p12
+*.p7b
+*.cer
+output/
+.browser-test-profile/

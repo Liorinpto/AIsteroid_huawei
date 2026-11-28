@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "星语相伴·手表端"
+    },
+    {
+      "name": "microphone_reason",
+      "value": "用于训练和 AI 对话中的中文语音输入，仅在你主动录音时使用。"
+    },
+    {
+      "name": "health_reason",
+      "value": "仅在聊天期间读取心率，供您查看对话对应的体征记录"
+    },
+    {
+      "name": "motion_reason",
+      "value": "用于记录聊天期间的活动步数，拒绝后仍可聊天"
+    }
+  ]
+}

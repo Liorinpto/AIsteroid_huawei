@@ -1,0 +1,19 @@
+{
+  "name": "aisteriod-harmonyos",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:patient": "npm --prefix patient-app run dev",
+    "dev:doctor": "npm --prefix doctor-app run dev",
+    "lint": "npm --prefix patient-app run lint && npm --prefix doctor-app run lint",
+    "build": "npm --prefix patient-app run build && npm --prefix doctor-app run build && node scripts/sync-web.mjs release",
+    "build:debug": "npm --prefix patient-app run build:debug && npm --prefix doctor-app run build:debug && node scripts/sync-web.mjs debug",
+    "test": "node --test test/*.test.mjs",
+    "harmony:doctor": "node scripts/check-environment.mjs",
+    "hap:patient": "node scripts/build-hap.mjs patient",
+    "hap:doctor": "node scripts/build-hap.mjs doctor",
+    "hap:watch": "node scripts/build-hap.mjs watch",
+    "test:split": "node test/split-browser.mjs"
+  }
+}

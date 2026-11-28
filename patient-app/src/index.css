@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+/* 登录弹窗动画 */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+@keyframes modal-pop {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-modal-pop {
+  animation: modal-pop 0.25s ease-out;
+}
+
+/* Four-step training settings, with native keyboard and touch support. */
+.difficulty-slider {
+  appearance: none;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--slider-color) 0%, var(--slider-color) var(--slider-progress), #e2e8f0 var(--slider-progress), #e2e8f0 100%);
+  cursor: pointer;
+  margin-block: 12px;
+}
+.difficulty-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: var(--slider-color);
+  box-shadow: 0 2px 8px #1e3a5f26;
+}
+.difficulty-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: var(--slider-color);
+  box-shadow: 0 2px 8px #1e3a5f26;
+}
+.difficulty-slider:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 7px;
+}
+/* Game stages: primary controls in one desktop viewport, history on the next. */
+.game-stage { position: relative; }
+.game-history-link { display: block; margin: 12px auto; text-align: center; font-size: 12px; color: #6b8bae; }
+.game-history { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: 32px 20px; border-top: 1px solid #dbeafe; background: rgb(255 255 255 / .45); }
+.game-history > section { margin: 20px 0; }
+.game-history [role="log"] { max-height: none; overflow: visible; }
+.game-mascot { margin: 16px auto; width: fit-content; max-width: 100%; }
+@media (min-width: 1024px) {
+  .game-stage { height: 100dvh; min-height: 640px; display: flex; flex-direction: column; padding-bottom: 32px; }
+  .game-stage > :first-child { width: 100%; padding-top: 12px; padding-bottom: 12px; }
+  .game-stage > p { margin-bottom: 2px; }
+  .game-stage > .mx-6 { width: min(900px, calc(100% - 48px)); margin: 0 auto 8px; }
+  .game-stage > main { flex: 1; min-height: 0; width: 100%; padding-top: 4px; padding-bottom: 0; justify-content: center; gap: 10px; }
+  .game-history-link { position: absolute; bottom: 8px; left: 0; right: 0; margin: 0; }
+  .game-stage .game-voice { margin: 4px 0; gap: 6px; flex-shrink: 0; }
+  .game-stage .game-voice > button { padding: 10px 24px; font-size: 16px; }
+  .game-stage .game-voice input, .game-stage .game-voice form button { padding-top: 8px; padding-bottom: 8px; }
+  .game-stage main > .mt-16 { margin-top: 16px; }
+  .game-mascot { margin: 6px auto; }
+  /* Naming: centered picture above the response controls. */
+  .game-naming > main { max-width: 1100px; justify-content: flex-start; gap: 12px; }
+  .game-naming main > .relative { position: static; margin: 0; max-width: 760px; }
+  .game-naming main > .relative > .aspect-\[4\/3\] { aspect-ratio: auto; height: clamp(200px, calc(100dvh - 440px), 480px); }
+  .game-naming main > .relative > .absolute { position: absolute; bottom: 42px; left: 20px; right: auto; max-width: clamp(180px, calc((100vw - 600px) / 2 - 40px), 340px); }
+  .game-naming main > .relative > .absolute > div > div:last-child { min-width: 0; }
+  .game-naming main > .mt-16 { margin: 0; gap: 8px; }
+  .game-naming main > .mt-16 > button { padding-top: 10px; padding-bottom: 10px; }
+  .game-naming main > .mt-16 > .mt-6, .game-naming main > .mt-16 > .mt-4 { margin-top: 0; }
+  .game-naming main > .mt-16 > .mt-4 { padding-top: 8px; padding-bottom: 8px; }
+  /* Color: preserve board coordinates and aspect ratio as viewport height varies. */
+  .game-color main > .relative { margin-top: 0; width: min(100%, calc((100dvh - 360px) * 1.6667)); min-width: 450px; }
+  .game-color main > .mt-12 { margin-top: 26px; }
+  .game-color main > .mt-6 { margin-top: 0; padding-top: 6px; padding-bottom: 6px; }
+  /* Emoji choices remain large, including the six-option challenge. */
+  .game-emoji main > .mt-6 { margin-top: 0; padding-top: 12px; padding-bottom: 12px; }
+  .game-emoji main > .grid { margin-top: 0; gap: 12px; width: fit-content; max-width: 100%; grid-auto-columns: minmax(0, 1fr); }
+  .game-emoji main > .grid > button { padding: 12px; gap: 4px; width: clamp(112px, calc((100dvh - 390px) / 2), 200px); aspect-ratio: 1; justify-content: center; }
+  .game-emoji main > .grid > button > .text-6xl { font-size: clamp(40px, 7dvh, 60px); }
+  .game-emoji main > .mt-8 { margin-top: 0; padding-top: 8px; padding-bottom: 8px; }
+  .game-emoji main > .mt-8 button { margin-top: 6px; }
+  /* Classification: one row of objects above one row of baskets. */
+  .game-classification > main { max-width: 1160px; justify-content: flex-start; gap: 10px; }
+  .game-classification main > .mb-6, .game-classification main > .mb-5, .game-classification main > [role="alert"] { margin: 0; }
+  .game-classification main > .mb-5 { padding: 8px 16px; }
+  .game-classification main > .mb-5 p { margin-top: 2px; }
+  .game-classification [aria-label="待分类物品"] { padding: 12px 16px; }
+  .game-classification [aria-label="待分类物品"] > .mb-4 { margin-bottom: 8px; }
+  .game-classification [aria-label="待分类物品"] > .grid { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); }
+  .game-classification [data-question-id] { padding: 8px; gap: 4px; }
+  .game-classification [data-question-id] img { width: clamp(48px, 8dvh, 76px); height: clamp(48px, 8dvh, 76px); }
+  .game-classification [aria-label="分类篮子"] { margin: 0; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .game-classification [data-basket-id] { min-height: 0; padding: 8px; }
+  .game-classification [data-basket-id] > svg { height: 28px; }
+  .game-classification [data-basket-id] > span { margin-top: 4px; }
+  .game-classification [data-basket-id] > .min-h-8 { min-height: 24px; }
+  .game-classification [data-basket-id] img { width: 24px; height: 24px; }
+  .game-classification main > .text-center { margin-top: 0; }
+  .game-classification main > .game-mascot { position: absolute; bottom: 42px; left: 20px; max-width: clamp(180px, calc((100vw - 600px) / 2 - 40px), 340px); margin: 0; }
+  .game-classification main > .game-mascot > div > div:last-child { min-width: 0; }
+  .game-classification .game-voice { align-self: center; }
+}
+@media (min-width: 1024px) {
+  .game-emoji main:has(.game-voice form) > .grid > button,
+  .game-emoji main:has(> .mt-8) > .grid > button { width: clamp(100px, calc((100dvh - 480px) / 2), 180px); }
+}
+@media (min-width: 1024px) and (max-height: 720px) {
+  .game-classification > header { padding-top: 6px; padding-bottom: 6px; }
+  .game-classification > main { gap: 6px; }
+  .game-classification main > .mb-5 { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px 16px; }
+  .game-classification main > .mb-5 p { margin: 0; font-size: 14px; }
+  .game-classification [aria-label="待分类物品"] { padding: 8px 12px; }
+  .game-classification [aria-label="待分类物品"] > .mb-4 { margin-bottom: 4px; }
+  .game-classification [data-question-id] { padding: 4px; }
+  .game-classification [data-question-id] img { width: 44px; height: 44px; }
+  .game-classification [data-basket-id] { padding: 6px; }
+  .game-classification [data-basket-id] > svg { height: 20px; }
+  .game-classification [data-basket-id] > span { margin-top: 2px; }
+}

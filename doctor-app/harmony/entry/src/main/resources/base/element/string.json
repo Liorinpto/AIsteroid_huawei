@@ -1,0 +1,12 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "星语相伴·医生端"
+    },
+    {
+      "name": "microphone_reason",
+      "value": "用于训练和 AI 对话中的中文语音输入，仅在你主动录音时使用。"
+    }
+  ]
+}

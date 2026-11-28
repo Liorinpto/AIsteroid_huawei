@@ -1,0 +1,8 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "aisteriod-doctor-harmony",
+  "version": "0.3.0",
+  "description": "星语相伴·医生端 HarmonyOS NEXT",
+  "dependencies": {},
+  "devDependencies": {}
+}

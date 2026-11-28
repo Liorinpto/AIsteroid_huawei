@@ -1,0 +1,5 @@
+export const APP_ROLE = 'PATIENT'
+export const ROLE_LABEL = '患者'
+export const APP_NAME = '星语相伴·患者端'
+export const APP_HOME = '/patient'
+export const APP_ID = 'com.aisteriod.hw.patient'

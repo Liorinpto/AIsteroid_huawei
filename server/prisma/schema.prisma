@@ -1,0 +1,383 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model ObjectNamingQuestion {
+  id         Int      @id @default(autoincrement())
+  prompt     String
+  answer     String
+  hint       String?
+  assetType  String   @default("emoji")
+  assetValue String
+  difficulty Int      @default(1)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model ClassificationItem {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique
+  label       String
+  categoryKey String
+  assetPath   String
+  isActive    Boolean  @default(true)
+
+  @@index([categoryKey, isActive])
+}
+
+model EmotionEmoji {
+  id           Int      @id @default(autoincrement())
+  code         String   @unique
+  label        String
+  displayValue String   @unique
+  difficulty   Int      @default(1)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive, difficulty])
+}
+
+model ColorLineConfig {
+  id          Int      @id @default(autoincrement())
+  key         String   @unique @default("default")
+  title       String
+  dailyGoal   Int
+  description String?
+  totalPairs  Int      @default(5)
+  paletteJson String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 登录凭据会话。它只用于认证，不能承载一次训练的业务数据。
+model User {
+  companionPreferences CompanionPreferences?
+  watchDevices WatchDevice[]
+  watchPairings WatchPairing[]
+  id                   Int               @id @default(autoincrement())
+  username             String            @unique
+  passwordHash         String
+  displayName          String
+  role                 String            @default("PATIENT")
+  status               String            @default("ACTIVE")
+  lastLoginAt          DateTime?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  authSessions         AuthSession[]
+  trainingSessions     TrainingSession[]
+  patientProfile       PatientProfile?
+  trainingSettings     PatientTrainingSettings?
+  clinicianAssignments CareAssignment[]  @relation("ClinicianAssignments")
+  patientAssignments   CareAssignment[]  @relation("PatientAssignments")
+
+  @@index([role, status])
+}
+
+model PatientTrainingSettings {
+  userId            Int      @id
+  objectNamingLevel Int      @default(1)
+  emojiMatchLevel   Int      @default(1)
+  colorLineLevel    Int      @default(1)
+  objectClassificationLevel Int @default(1)
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PatientProfile {
+  userId      Int      @id
+  age         Int?
+  gender      String?
+  diagnosis   String?
+  caseNotes   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuthSession {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  userId     Int
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt, revokedAt])
+}
+
+// 一次患者训练；与 AuthSession 分离，登录失效不会删除训练记录。
+model TrainingSession {
+  rememberConversation Boolean @default(true)
+  watchSession WatchSession?
+  id                             String                     @id @default(cuid())
+  userId                         Int
+  status                         String                     @default("ACTIVE")
+  startedAt                      DateTime                   @default(now())
+  endedAt                        DateTime?
+  metadataJson                   String?
+  metricsJson                    String?
+  previousConversationMemoryJson String?
+  nextGameRunSequence            Int                        @default(1)
+  nextConversationSequence       Int                        @default(1)
+  createdAt                      DateTime                   @default(now())
+  updatedAt                      DateTime                   @updatedAt
+  user                           User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gameRuns                       GameRun[]
+  interactionEvents              InteractionEvent[]
+  conversationTurns              ConversationTurn[]
+  aiInteractions                 AiInteraction[]
+  summary                        SessionSummary?
+  conversationMemory             SessionConversationMemory?
+
+  @@index([userId, startedAt])
+  @@index([status, startedAt])
+}
+
+model WatchPairing {
+  id String @id @default(cuid())
+  code String @unique
+  secretHash String @unique
+  name String
+  expiresAt DateTime
+  userId Int?
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceId String? @unique
+}
+
+model WatchDevice {
+  id String @id @default(cuid())
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name String
+  tokenHash String @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+  lastSeenAt DateTime @default(now())
+  sessions WatchSession[]
+}
+
+model WatchSession {
+  metrics WatchMetricSample[]
+  sessionId String @id
+  session TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  deviceId String
+  device WatchDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  clientRequestId String
+  samples WatchHeartSample[]
+  @@unique([deviceId, clientRequestId])
+}
+
+model WatchMetricSample {
+  id String @id @default(cuid())
+  sessionId String
+  session WatchSession @relation(fields: [sessionId], references: [sessionId], onDelete: Cascade)
+  clientSampleId String
+  metric String
+  value Float?
+  unit String
+  status String
+  source String
+  measuredAt DateTime
+  receivedAt DateTime @default(now())
+  segmentId String?
+  @@unique([sessionId, clientSampleId])
+  @@index([sessionId, metric, measuredAt])
+}
+
+model CompanionPreferences {
+  userId Int @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  memoryEnabled Boolean @default(true)
+  preferredName String @default("")
+  communicationNotes String @default("")
+  updatedAt DateTime @updatedAt
+}
+
+
+
+model WatchHeartSample {
+  id String @id @default(cuid())
+  sessionId String
+  session WatchSession @relation(fields: [sessionId], references: [sessionId], onDelete: Cascade)
+  clientSampleId String
+  measuredAt DateTime
+  receivedAt DateTime @default(now())
+  status String
+  bpm Int?
+  wearState String
+  activity String @default("UNKNOWN")
+  @@unique([sessionId, clientSampleId])
+  @@index([sessionId, measuredAt])
+}
+
+model GameRun {
+  id                 String             @id @default(cuid())
+  sessionId          String
+  gameCode           String
+  sequence           Int
+  status             String             @default("ACTIVE")
+  startedAt          DateTime           @default(now())
+  endedAt            DateTime?
+  configSnapshotJson String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  session            TrainingSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  questions          GameRunQuestion[]
+  interactionEvents  InteractionEvent[]
+
+  @@unique([sessionId, sequence])
+  @@index([sessionId, gameCode])
+}
+
+model GameRunQuestion {
+  id                String        @id @default(cuid())
+  gameRunId         String
+  position          Int
+  sourceQuestionId  Int?
+  questionType      String
+  clientPayloadJson String
+  answerJson        String
+  completedAt       DateTime?
+  createdAt         DateTime      @default(now())
+  gameRun           GameRun       @relation(fields: [gameRunId], references: [id], onDelete: Cascade)
+  attempts          GameAttempt[]
+
+  @@unique([gameRunId, position])
+  @@index([gameRunId, sourceQuestionId])
+}
+
+model GameAttempt {
+  id                String          @id @default(cuid())
+  gameRunQuestionId String
+  answerJson        String?
+  outcome           String
+  responseTimeMs    Int?
+  createdAt         DateTime        @default(now())
+  question          GameRunQuestion @relation(fields: [gameRunQuestionId], references: [id], onDelete: Cascade)
+
+  @@index([gameRunQuestionId, createdAt])
+}
+
+model InteractionEvent {
+  id            String          @id @default(cuid())
+  sessionId     String
+  gameRunId     String?
+  clientEventId String
+  type          String
+  occurredAt    DateTime
+  dataJson      String?
+  createdAt     DateTime        @default(now())
+  session       TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  gameRun       GameRun?        @relation(fields: [gameRunId], references: [id], onDelete: SetNull)
+
+  @@unique([sessionId, clientEventId])
+  @@index([sessionId, occurredAt])
+  @@index([gameRunId, occurredAt])
+}
+
+model ConversationTurn {
+  id                String          @id @default(cuid())
+  sessionId         String
+  sequence          Int
+  role              String
+  context           String          @default("CHAT")
+  content           String
+  inputMethod       String?
+  responseLatencyMs Int?
+  isUserInitiated   Boolean         @default(false)
+  metadataJson      String?
+  createdAt         DateTime        @default(now())
+  session           TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, sequence])
+  @@index([sessionId, createdAt])
+}
+
+// 一次需要 LLM 响应的互动请求。它保证重试不会重复生成回复，也保留模型输出审计。
+model AiInteraction {
+  id              String          @id @default(cuid())
+  sessionId       String
+  clientRequestId String
+  gameRunId       String?
+  trigger         String
+  context         String
+  requestJson     String?
+  provider        String?
+  model           String?
+  promptVersion   String?
+  status          String          @default("PENDING")
+  resultJson      String?
+  errorMessage    String?
+  userTurnId      String?
+  assistantTurnId String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  session         TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, clientRequestId])
+  @@index([sessionId, createdAt])
+  @@index([status, createdAt])
+}
+
+model SessionSummary {
+  id            String          @id @default(cuid())
+  sessionId     String          @unique
+  status        String          @default("PENDING")
+  provider      String?
+  promptVersion String?
+  inputJson     String?
+  resultJson    String?
+  errorMessage  String?
+  generatedAt   DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  session       TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+}
+
+// 面向患者连续对话的最小记忆，与医生端摘要分开保存，避免混用权限和用途。
+model SessionConversationMemory {
+  id            String          @id @default(cuid())
+  sessionId     String          @unique
+  status        String          @default("PENDING")
+  provider      String?
+  model         String?
+  promptVersion String?
+  inputJson     String?
+  resultJson    String?
+  errorMessage  String?
+  generatedAt   DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  session       TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+}
+
+// 只有存在 ACTIVE 关联的医生才能读取患者的训练摘要和指标。
+model CareAssignment {
+  id          String   @id @default(cuid())
+  clinicianId Int
+  patientId   Int
+  status      String   @default("ACTIVE")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  clinician   User     @relation("ClinicianAssignments", fields: [clinicianId], references: [id], onDelete: Cascade)
+  patient     User     @relation("PatientAssignments", fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@unique([clinicianId, patientId])
+  @@index([patientId, status])
+}
